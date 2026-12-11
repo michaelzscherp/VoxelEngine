@@ -1,0 +1,139 @@
+#version 400 core
+
+in vec2 textureCoords;
+
+out vec4 out_Colour;
+
+uniform sampler2D colourTexture;
+uniform sampler2D positionTexture;
+uniform vec4 mousePosition;
+uniform float radius;
+uniform float width;
+uniform float height;
+uniform float entityID;
+uniform bool editable;
+uniform vec2 xArrow;
+uniform vec2 selectedPosition;
+
+
+
+
+const float thickness = 8;
+
+
+
+
+void main(void){
+	
+	vec4 colourColour = texture(colourTexture,textureCoords);
+	vec4 positionColour = texture(positionTexture,textureCoords);
+	
+	
+			
+	out_Colour = vec4(colourColour );
+	
+	
+	
+	
+	
+	
+	float[8] colours;
+	
+	colours[0] = texture(positionTexture,textureCoords + vec2(1/width, 1/height)).a;
+	colours[1] = texture(positionTexture,textureCoords + vec2(-1/width, 1/height)).a;
+	colours[2] = texture(positionTexture,textureCoords + vec2(1/width, -1/height)).a;
+	colours[3] = texture(positionTexture,textureCoords + vec2(-1/width, -1/height)).a;
+		
+	colours[4] = texture(positionTexture,textureCoords + vec2(1/width, 0)).a;
+	colours[5] = texture(positionTexture,textureCoords + vec2(-1/width,0)).a;
+	colours[6] = texture(positionTexture,textureCoords + vec2(0, 1/height)).a;
+	colours[7] = texture(positionTexture,textureCoords + vec2(0, -1/height)).a;
+	
+	
+	//MOUSEHOVER IN CASE NO ENTITY SELCETED
+	if(entityID == 0){
+	
+		
+			
+		
+		
+		if( positionColour.a == mousePosition.a && positionColour.a != 1){
+			out_Colour =vec4(vec3(colourColour.xyz +0.2),colourColour.a);
+		}
+			
+			
+		for(int i = 0; i < 4; i++){
+			
+			if(colours[i] != positionColour.a  && positionColour.a == mousePosition.a && positionColour.a != 1){	
+				out_Colour =vec4(vec3(colourColour.xyz +0.7),colourColour.a);
+			}
+		
+		}
+	
+	
+	}else{
+	
+	
+		if( positionColour.a == entityID && positionColour.a != 1){
+			out_Colour =vec4(colourColour.x + 0.05,colourColour.y,colourColour.z,colourColour.a);
+		}
+		
+		//MouseCircle
+		if(!(colourColour.a >= 1) && mousePosition.a==2 && editable){ 
+			if(( length(positionColour.xz - mousePosition.xz) < radius + thickness)){
+	
+				out_Colour =vec4(vec3(colourColour.xyz +0.15),colourColour.a);
+				if(( length(positionColour.xz - mousePosition.xz) > radius) ){
+			
+					out_Colour =vec4(vec3(colourColour.xyz +0.4),colourColour.a);
+				}
+			}	
+		}
+		
+		
+		
+		for(int i = 0; i < 4; i++){
+			
+			if(colours[i] != entityID &&  positionColour.a == entityID){	
+			
+				out_Colour =vec4(vec3(1,0,0),colourColour.a);
+				
+			}
+			
+			
+			
+		
+		}
+		
+		if(entityID >=3){
+			vec3 entityPosition = vec3(0,-150,0);
+				
+				float distance = 0.01;
+			for(float i = 0; i < 1; i +=0.01){
+			 	
+				
+				if(vec2( selectedPosition- xArrow).x * i + selectedPosition.x <  textureCoords.x + distance&& vec2( selectedPosition- xArrow).x * i + selectedPosition.x >  textureCoords.x - distance){
+					if(vec2( selectedPosition- xArrow).y * i + selectedPosition.y <  textureCoords.y +distance && vec2( selectedPosition- xArrow).y * i + selectedPosition.y >  textureCoords.y -distance){
+				
+						out_Colour =vec4(vec3(0,1,0),colourColour.a);
+					}
+				}
+			}
+			
+			
+			
+		
+		}
+	
+	
+	}
+	
+	
+	
+	
+	
+	
+	
+	
+	
+}

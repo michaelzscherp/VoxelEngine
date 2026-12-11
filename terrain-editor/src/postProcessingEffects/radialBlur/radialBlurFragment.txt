@@ -1,0 +1,17 @@
+#version 330
+
+out vec4 out_colour;
+
+in vec2 blurTextureCoords[32];
+
+uniform sampler2D originalTexture;
+
+void main(void){
+	
+	out_colour = vec4(0.0);
+	
+	for(int i = 0 ; i < blurTextureCoords.length(); i++){
+	
+		out_colour += texture(originalTexture, blurTextureCoords[i]) * (0.02);
+	}
+}

@@ -1,0 +1,28 @@
+#version 400 core
+
+
+in vec2 pass_textureCoordinates;
+
+layout(location = 0) out vec4 out_Color;
+layout(location = 1) out vec4 out_Normal;
+layout(location = 2) out vec4 out_Position;
+
+uniform sampler2D modelTexture;
+uniform vec3 skyColour;
+
+void main(void){
+
+
+vec4 textureColour = texture(modelTexture,pass_textureCoordinates);
+
+	if(textureColour.a <0.5){
+		discard;
+	}
+	
+	out_Color =  vec4(skyColour + textureColour.xyz,1) ;
+
+	
+	out_Position = vec4(1000000,1000000,10000000,1);
+
+	 
+}

@@ -1,0 +1,38 @@
+#version 330
+
+// Screen-space light scattering (GPU Gems 3, chapter 13): march from the pixel
+// towards the sun and accumulate the occlusion mask. Samples further along the
+// way count less, so shafts fade with distance from the sun.
+
+in vec2 textureCoords;
+
+out vec4 out_colour;
+
+uniform sampler2D originalTexture;
+uniform vec2 sunPosition; // sun in texture space [0,1]^2
+
+const int SAMPLES = 80;
+const float density = 0.95; // fraction of the way to the sun covered by the samples
+const float decay = 0.975;  // weight factor per step
+const float weight = 0.04;
+const float exposure = 1.0;
+
+void main(void){
+
+	// Texture space for both points: steps go straight to the sun at any aspect ratio.
+	vec2 step = (textureCoords - sunPosition) * (density / float(SAMPLES));
+
+	// Start each pixel at a slightly different offset (interleaved gradient noise).
+	// This trades the visible banding of a finite sample count for fine noise.
+	float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+	vec2 coords = textureCoords - step * jitter;
+
+	float illuminationDecay = 1.0;
+	vec3 colour = vec3(0.0);
+	for (int i = 0; i < SAMPLES; i++) {
+		coords -= step;
+		colour += texture(originalTexture, coords).rgb * illuminationDecay * weight;
+		illuminationDecay *= decay;
+	}
+	out_colour = vec4(colour * exposure, 1.0);
+}

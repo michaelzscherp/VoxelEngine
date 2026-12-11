@@ -1,0 +1,44 @@
+#version 150
+
+in vec2 textureCoords;
+
+out vec4 out_Colour;
+
+uniform sampler2D colourTexture;
+uniform sampler2D highlightTexture;
+uniform sampler2D godrayTexture;
+uniform sampler2D blurTexture;
+uniform sampler2D maskTexture;
+uniform vec3 skyColour;
+// 0 = final image, 1 = without god rays, 2 = occlusion mask, 3 = god rays only
+uniform int viewMode;
+
+const float contrast = 1.1;
+
+void main(void){
+
+	if (viewMode == 2) {
+		out_Colour = vec4(texture(maskTexture, textureCoords).rgb, 1.0);
+		return;
+	}
+	vec3 godrays = texture(godrayTexture, textureCoords).rgb;
+	if (viewMode == 3) {
+		out_Colour = vec4(godrays, 1.0);
+		return;
+	}
+
+	vec4 sceneColour = texture(colourTexture,textureCoords);
+	vec4 highlightColour = texture(highlightTexture,textureCoords);
+	vec4 blurColour = texture(blurTexture,textureCoords);
+
+	// Alpha holds the linear depth: distant geometry fades into the blurred image.
+	float fac = sceneColour.a;
+	vec4 colour = (1-fac) * blurColour + fac * (sceneColour + vec4(highlightColour.r * 2.5, highlightColour.g * 1.5, highlightColour.b * 1.5, 0));
+
+	// Light shafts are added on top of everything, including distant geometry.
+	if (viewMode == 0) {
+		colour.rgb += godrays;
+	}
+
+	out_Colour = (((colour-0.5)*contrast)+0.5) ;
+}

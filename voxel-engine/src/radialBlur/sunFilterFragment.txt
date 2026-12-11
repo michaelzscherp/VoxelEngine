@@ -1,0 +1,36 @@
+#version 330
+
+// Occlusion pass for the god rays. The sky around the sun is the light source and
+// every piece of geometry is a black occluder. The radial blur afterwards smears
+// this mask towards the sun, so gaps between occluders become light shafts.
+
+in vec2 textureCoords;
+
+out vec4 out_Colour;
+
+uniform sampler2D depthTexture;
+uniform vec2 sunPosition; // sun in texture space [0,1]^2
+uniform float aspectRatio;
+uniform float intensity;  // 0 when the sun is behind the camera
+uniform vec3 sunColour;
+
+const float near = 0.1;
+const float far = 5000.0;
+// Terrain and cubes are closer than this; the sky is cleared to the far plane and
+// the sun disc is drawn at 3464 units.
+const float skyDistance = 3000.0;
+
+void main(void){
+
+	float z = texture(depthTexture, textureCoords).r * 2.0 - 1.0;
+	float distance = 2.0 * near * far / (far + near - z * (far - near));
+	if (distance < skyDistance) {
+		out_Colour = vec4(0.0);
+		return;
+	}
+
+	// Distance to the sun with square pixels, in units of the screen height.
+	float d = length((textureCoords - sunPosition) * vec2(aspectRatio, 1.0));
+	float glow = 0.45 * exp(-d * d * 6.0) + 1.2 * exp(-d * 30.0);
+	out_Colour = vec4(sunColour * glow * intensity, 1.0);
+}

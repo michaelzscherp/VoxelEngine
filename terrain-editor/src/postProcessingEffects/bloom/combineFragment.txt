@@ -1,0 +1,32 @@
+#version 150
+
+in vec2 textureCoords;
+
+out vec4 out_Colour;
+
+uniform sampler2D colourTexture;
+uniform sampler2D highlightTexture;
+uniform sampler2D godrayTexture;
+uniform sampler2D blurTexture;
+uniform vec3 skyColour;
+
+const float contrast = 1.1;
+
+void main(void){
+	
+	vec4 sceneColour = texture(colourTexture,textureCoords);
+	vec4 highlightColour = texture(highlightTexture,textureCoords);
+	vec4 godrayColour = texture(godrayTexture,textureCoords);
+	vec4 blurColour = texture(blurTexture,textureCoords);
+	
+	float fac = ( sceneColour.a);
+	
+	vec4 colour =  (1-fac) * blurColour + 1* (sceneColour + vec4(highlightColour.r * 2.5,highlightColour.g * 1.5, highlightColour.b * 1.5,0) + 0.8 *  vec4(godrayColour.r * 2.5,godrayColour.g * 1.5, godrayColour.b * 1.6,0));
+	
+	out_Colour = sceneColour + godrayColour*2 + highlightColour ;
+	
+	if(textureCoords.x > 0.5 && textureCoords.x < 0.501&& textureCoords.y >0.499&& textureCoords.y <0.501){
+		out_Colour = vec4(1,0,0,0);
+	}
+	
+}
